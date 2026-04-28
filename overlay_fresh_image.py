@@ -99,14 +99,14 @@ def main(zoom: int = 18):
     print(f"  Coverage: {width_m:.0f}m × {height_m:.0f}m  "
           f"({w/width_m:.1f} px/m)\n")
 
-    # Fetch parcel boundaries
+    # Fetch parcel boundaries — auto-discovers lots if lot_ids not in config
     print("Fetching parcel boundaries...")
     boundaries = fetch_parcel_boundaries(
         lat            = center_lat,
         lng            = center_lng,
         radius_m       = 80,
         address_filter = config.get("address", ""),
-        lot_ids        = config.get("lot_ids"),
+        lot_ids        = config.get("lot_ids"),   # None → auto-discover
     )
     print(f"  → {len(boundaries)} lot(s)\n")
 

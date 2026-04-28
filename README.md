@@ -13,8 +13,23 @@ GIS API  →  Google Maps  →  Overlay
 (lot boundaries)   (satellite image)   (final image)
 ```
 
-### Stage 1 — Fetch Parcel Boundaries (`fetch_parcel.py`)
-Queries the NJ OGIS ArcGIS REST service for the parcel polygons of the target lots by their PAMS PIN identifiers. Returns a list of (lat, lng) coordinate rings — one per lot.
+### Stage 1 — Discover & Fetch Parcel Boundaries (`fetch_parcel.py`)
+Automatically discovers how many lots a property has, then returns their boundary polygons.
+
+**Discovery algorithm** (`discover_lot_ids`):
+1. Query NJGIN at the property coordinates — returns every parcel within the radius
+2. Find the **primary lot** whose `PROP_LOC` matches the address keyword
+3. In the same block, find every lot that has **no address of its own** (subordinate lots)
+4. BFS adjacency check — a candidate lot is only accepted if it physically touches (any vertex within 2 m) an already-accepted lot
+
+This correctly handles the common NJ pattern where one address spans several lots:
+- `0223_524_1` — "20 TEMPLE AVE" → primary lot ✓
+- `0223_524_2` — no address, adjacent to lot 1 → included ✓
+- `0223_524_3` — no address, adjacent to lot 2 → included ✓
+- `0223_524_4` — "22 TEMPLE AVE" → different property, excluded ✓
+- `0223_524_5` — no address, not adjacent → excluded ✓
+
+If `lot_ids` is present in `property_config.json` it is used directly (explicit override). Otherwise auto-discovery runs from the address.
 
 ### Stage 2 — Fetch Satellite Image (`fetch_static_map.py`)
 Calls the Google Static Maps API with:
@@ -79,7 +94,7 @@ Get a Google Maps key at https://cloud.google.com/maps-platform/ and enable the 
 
 | Field | Description |
 |---|---|
-| `lot_ids` | PAMS PIN identifiers from NJ property records |
+| `lot_ids` | *(optional)* PAMS PIN identifiers — omit to auto-discover |
 | `footer_coordinates` | Verified center per year — the "red cross" in the PDF images |
 | `parcel_radius_m` | Search radius when querying the GIS API |
 | `zoom_margin_m` | Metres of context around property (15 = tight, 50 = wide) |

@@ -39,12 +39,19 @@ def main(config_path: Path = BASE_DIR / "property_config.json"):
     print("=" * 60)
     print("STEP 2: Fetching GIS parcel boundaries")
     print("=" * 60)
+    # lot_ids in config = explicit override; omit it to auto-discover
+    lot_ids = config.get("lot_ids")
+    if lot_ids:
+        print(f"  Using {len(lot_ids)} lot ID(s) from config")
+    else:
+        print("  lot_ids not set — will auto-discover from address")
+
     gis_boundaries = fetch_parcel_boundaries(
         lat            = latest_page["lat"],
         lng            = latest_page["lng"],
-        radius_m       = config.get("parcel_radius_m", 60),
+        radius_m       = config.get("parcel_radius_m", 80),
         address_filter = config.get("address", ""),
-        lot_ids        = config.get("lot_ids"),
+        lot_ids        = lot_ids,
     )
     print(f"\n→ {len(gis_boundaries)} GIS parcel(s) fetched\n")
 
