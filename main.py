@@ -62,6 +62,9 @@ def main(config_path: Path = BASE_DIR / "property_config.json"):
         center_lat, center_lng = latest_page["lat"], latest_page["lng"]
         print(f"  Using page coordinates: ({center_lat:.6f}, {center_lng:.6f})")
 
+    # Use configurable zoom margin for property bounds
+    zoom_margin = config.get("zoom_margin_m", 15)
+
     out_path = OUT_DIR / f"overlay_{latest_page['year']}_page{latest_page['page_num']:02d}.jpg"
     result = draw_overlay(
         image_path = latest_page["image_path"],
@@ -71,6 +74,7 @@ def main(config_path: Path = BASE_DIR / "property_config.json"):
         buffer_m   = latest_page["buffer_m"],
         year       = latest_page["year"],
         out_path   = out_path,
+        zoom_margin_m = zoom_margin,
     )
 
     print(f"\n{'=' * 60}")

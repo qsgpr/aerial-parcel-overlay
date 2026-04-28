@@ -161,12 +161,14 @@ def draw_overlay(
     year: int,
     out_path: Path,
     use_dynamic_bbox: bool = True,
+    zoom_margin_m: float = 15,
 ) -> Path:
     """
     Draw one or more parcel boundary polygons onto an aerial image.
 
     boundaries : list of polygon rings, each a list of (lat, lng) tuples.
     use_dynamic_bbox : if True, calculate bbox from boundaries; if False, use fixed buffer.
+    zoom_margin_m : margin in meters around property bounds when using dynamic bbox.
     """
     img   = Image.open(image_path).convert("RGB")
     w, h  = img.size
@@ -175,7 +177,7 @@ def draw_overlay(
     eff_h    = h - footer_h
 
     if use_dynamic_bbox and boundaries:
-        bbox = compute_bounding_box_from_boundaries(boundaries, margin_m=50)
+        bbox = compute_bounding_box_from_boundaries(boundaries, margin_m=zoom_margin_m)
     else:
         bbox = compute_bounding_box(lat, lng, buffer_m)
 
