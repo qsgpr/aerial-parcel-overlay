@@ -45,6 +45,40 @@ def compute_bounding_box(lat: float, lng: float, buffer_m: float) -> dict:
     }
 
 
+def compute_bounding_box_from_boundaries(
+    boundaries: list[list[tuple[float, float]]],
+    margin_m: float = 50,
+) -> dict:
+    """
+    Calculate bounding box from actual parcel boundaries with a margin.
+    More accurate than fixed buffer when boundaries are available.
+    """
+    all_coords = []
+    for boundary in boundaries:
+        all_coords.extend(boundary)
+
+    if not all_coords:
+        raise ValueError("No coordinates in boundaries")
+
+    lats = [c[0] for c in all_coords]
+    lngs = [c[1] for c in all_coords]
+
+    min_lat, max_lat = min(lats), max(lats)
+    min_lng, max_lng = min(lngs), max(lngs)
+    center_lat = (min_lat + max_lat) / 2
+
+    # Add margin
+    dlat = margin_m / METRES_PER_DEG_LAT
+    dlng = margin_m / metres_per_deg_lon(center_lat)
+
+    return {
+        "north": max_lat + dlat,
+        "south": min_lat - dlat,
+        "east": max_lng + dlng,
+        "west": min_lng - dlng,
+    }
+
+
 def latlon_to_pixel(
     lat: float,
     lng: float,
@@ -126,18 +160,24 @@ def draw_overlay(
     buffer_m: float,
     year: int,
     out_path: Path,
+    use_dynamic_bbox: bool = True,
 ) -> Path:
     """
     Draw one or more parcel boundary polygons onto an aerial image.
 
     boundaries : list of polygon rings, each a list of (lat, lng) tuples.
+    use_dynamic_bbox : if True, calculate bbox from boundaries; if False, use fixed buffer.
     """
     img   = Image.open(image_path).convert("RGB")
     w, h  = img.size
 
     footer_h = detect_footer_height(img)
     eff_h    = h - footer_h
-    bbox     = compute_bounding_box(lat, lng, buffer_m)
+
+    if use_dynamic_bbox and boundaries:
+        bbox = compute_bounding_box_from_boundaries(boundaries, margin_m=50)
+    else:
+        bbox = compute_bounding_box(lat, lng, buffer_m)
 
     overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
     ov_draw = ImageDraw.Draw(overlay)

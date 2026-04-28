@@ -13,7 +13,7 @@ from pathlib import Path
 
 from extract_pages import extract_pages, load_config
 from fetch_parcel  import fetch_parcel_boundaries
-from overlay       import draw_overlay
+from overlay       import draw_overlay, compute_bounding_box_from_boundaries
 
 BASE_DIR = Path(__file__).parent
 OUT_DIR  = BASE_DIR / "output" / "overlaid"

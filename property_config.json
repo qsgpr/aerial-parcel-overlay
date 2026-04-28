@@ -1,7 +1,7 @@
 {
   "address": "20 Temple Avenue, Hackensack, New Jersey 07601",
-  "center_lat": 40.90080,
-  "center_lng": -74.04010,
+  "center_lat": 40.900803,
+  "center_lng": -74.040131,
   "buffer_m": 402,
   "parcel_radius_m": 80,
   "pdf_file": "labeled_aerials.pdf",
