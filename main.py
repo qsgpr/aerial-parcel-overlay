@@ -52,12 +52,22 @@ def main(config_path: Path = BASE_DIR / "property_config.json"):
     print("=" * 60)
     print("STEP 3: Drawing overlay for latest image")
     print("=" * 60)
+
+    # Use footer coordinates if available (marked by red cross on image)
+    footer_coords = config.get("footer_coordinates", {})
+    if str(latest_page["year"]) in footer_coords and footer_coords[str(latest_page["year"])]:
+        center_lat, center_lng = footer_coords[str(latest_page["year"])]
+        print(f"  Using footer coordinates: ({center_lat:.6f}, {center_lng:.6f})")
+    else:
+        center_lat, center_lng = latest_page["lat"], latest_page["lng"]
+        print(f"  Using page coordinates: ({center_lat:.6f}, {center_lng:.6f})")
+
     out_path = OUT_DIR / f"overlay_{latest_page['year']}_page{latest_page['page_num']:02d}.jpg"
     result = draw_overlay(
         image_path = latest_page["image_path"],
         boundaries = gis_boundaries,
-        lat        = latest_page["lat"],
-        lng        = latest_page["lng"],
+        lat        = center_lat,
+        lng        = center_lng,
         buffer_m   = latest_page["buffer_m"],
         year       = latest_page["year"],
         out_path   = out_path,

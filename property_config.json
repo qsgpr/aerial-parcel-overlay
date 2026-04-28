@@ -6,6 +6,12 @@
   "parcel_radius_m": 80,
   "pdf_file": "labeled_aerials.pdf",
   "lot_ids": ["0223_524_1", "0223_524_2", "0223_524_3"],
+  "footer_coordinates": {
+    "2023": [40.900755, -74.040144],
+    "2012": null
+  },
+  "zoom_strategy": "property_bounds",
+  "zoom_margin_m": 50,
   "page_year_map": {
     "3":  1931, "4":  1953, "5":  1954, "6":  1966,
     "7":  1970, "8":  1979, "9":  1985, "10": 1987,
