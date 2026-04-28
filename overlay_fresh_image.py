@@ -20,7 +20,7 @@ def main():
     # Fresh image coordinates (from Google Maps API)
     center_lat = 40.900755
     center_lng = -74.040144
-    zoom_level = 19  # Adjusted for 640px free tier
+    zoom_level = 18  # Adjusted for more context
 
     print(f"Generating overlay on fresh aerial image")
     print(f"  Center: ({center_lat}, {center_lng})")

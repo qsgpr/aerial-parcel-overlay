@@ -39,11 +39,12 @@ def calculate_zoom_level(
     property_width_m: float,
     property_height_m: float,
     image_size: int = 640,
-    margin_percent: float = 0.15,
+    margin_percent: float = 0.40,  # Increased from 0.15 for more context
 ) -> int:
     """
     Calculate zoom level for Google Static Maps.
     Higher zoom = more detail, smaller area coverage.
+    margin_percent: More space around property = lower zoom = more context
     """
     # Available space for property (accounting for margin)
     available_size = image_size * (1 - 2 * margin_percent)
