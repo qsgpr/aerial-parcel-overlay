@@ -38,7 +38,7 @@ def get_google_maps_key() -> str:
 def calculate_zoom_level(
     property_width_m: float,
     property_height_m: float,
-    image_size: int = 2400,
+    image_size: int = 640,
     margin_percent: float = 0.15,
 ) -> int:
     """
@@ -152,20 +152,20 @@ def main():
     print(f"Step 2: Calculate optimal zoom level")
     print(f"  Property size: {property_width_m:.0f}m × {property_height_m:.0f}m\n")
 
-    # Calculate zoom
-    zoom = calculate_zoom_level(property_width_m, property_height_m, image_size=2400)
+    # Calculate zoom (free tier limited to 640px)
+    zoom = calculate_zoom_level(property_width_m, property_height_m, image_size=640)
 
     print(f"Step 3: Fetch aerial image from Google Maps")
     print(f"  Calculated zoom: {zoom}\n")
 
-    # Fetch image
+    # Fetch image (free tier: 640x640 max)
     output_path = OUTPUT_DIR / f"property_aerial_{center_lat:.5f}_{center_lng:.5f}_z{zoom}.png"
     fetch_static_map(
         lat=center_lat,
         lng=center_lng,
         zoom=zoom,
         output_path=output_path,
-        size=2400,
+        size=640,
     )
 
     print(f"\n✓ Done! Fresh aerial image ready")
